@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import { ContactShadows, OrbitControls } from "@react-three/drei";
 import CameraRig, { type CameraView } from "./CameraRig";
 import ExerciseModel, { type ScenePalette } from "./ExerciseModel";
+import BenchPressModel from "./BenchPressModel";
 import { getMuscleTone } from "../../dashboard/utils/dashboardUtils";
 
 export default function ExerciseScene({
@@ -102,6 +103,21 @@ export default function ExerciseScene({
       <directionalLight position={[3, 5, 4]} intensity={1.35} />
       <directionalLight position={[-4, 2, -3]} intensity={0.55} color="#ffffff" />
       <Suspense fallback={null}>
+        {modelUrl === "procedural:bench-press" ? (
+          <BenchPressModel
+            playing={playing}
+            slow={slow}
+            speed={speed}
+            loop={loop}
+            restartKey={restartKey}
+            musclesVisible={musclesVisible}
+            isolationMode={isolationMode}
+            selectedMuscle={selectedMuscle}
+            palette={palette}
+            onTimeline={onTimeline}
+            timelineSeek={timelineSeek}
+          />
+        ) : (
         <ExerciseModel
           exercise={exercise}
           modelUrl={modelUrl || undefined}
@@ -120,6 +136,7 @@ export default function ExerciseScene({
           isolationMode={isolationMode}
           palette={palette}
         />
+        )}
       </Suspense>
       <ContactShadows position={[0, -0.74, 0]} opacity={theme === "light" ? 0.36 : 0.62} scale={3.6} blur={2.4} far={1.6} color="#000000" />
       <OrbitControls
