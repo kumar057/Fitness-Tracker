@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import "./WorkoutGuides.css";
 import { ErrorBoundary } from "../components/ui/ErrorBoundary";
 import { Icon } from "../components/ui/Icon";
 import { FullCueDialog } from "../components/workout/WorkoutDialogs";
@@ -16,6 +17,13 @@ import { useSwipeDismiss } from "../hooks/useSwipeDismiss";
 import type { EffortRating, ResolvedExercise, UndoSetSnapshot } from "../types";
 
 const ExerciseScene = lazy(() => import("../features/exercise/three/ExerciseScene"));
+
+const WORKOUT_GUIDES = [
+  { title: "Dumbbell Chest Fly", image: "/workout-guides/chest-fly.webp", description: "Chest fly visual reference" },
+  { title: "Push-Up", image: "/workout-guides/push-up.webp", description: "Push-up visual reference" },
+  { title: "Barbell Bench Press", image: "/workout-guides/bench-press.webp", description: "Bench press visual reference" },
+] as const;
+
 
 function CircularTimer({
   remaining,
@@ -193,6 +201,8 @@ export function ExercisePlayer({
   const [setReps, setSetReps] = useState(defaultReps);
   const [demoPlaying, setDemoPlaying] = useState(true);
   const [prefer2D, setPrefer2D] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [selectedGuide, setSelectedGuide] = useState(0);
   const [selectedMuscleState, setSelectedMuscleState] = useState<{
     exerciseId: string | null;
     muscle: string | null;
@@ -419,6 +429,25 @@ export function ExercisePlayer({
         </button>
       </header>
 
+      {guideOpen && (
+        <div className="workout-guide-overlay" role="presentation" onClick={() => setGuideOpen(false)}>
+          <section className="workout-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="guide-title" onClick={(event) => event.stopPropagation()}>
+            <header className="workout-guide-header">
+              <div><span className="workout-guide-eyebrow">VISUAL EXERCISE LIBRARY</span><h2 id="guide-title">Chest Workout Gallery</h2></div>
+              <button type="button" aria-label="Close visual exercise guides" onClick={() => setGuideOpen(false)}>✕</button>
+            </header>
+            <img className="workout-guide-hero" src={WORKOUT_GUIDES[selectedGuide].image} alt={WORKOUT_GUIDES[selectedGuide].description} />
+            <div className="workout-guide-meta"><strong>{WORKOUT_GUIDES[selectedGuide].title}</strong><span>Concept illustration · not a live 3D model</span></div>
+            <div className="workout-guide-thumbnails" role="group" aria-label="Choose a workout image">
+              {WORKOUT_GUIDES.map((guide, index) => (
+                <button type="button" key={guide.image} aria-pressed={selectedGuide === index} onClick={() => setSelectedGuide(index)}>
+                  <img src={guide.image} alt="" loading="lazy"/><span>{guide.title}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
       <div className="mobile-session-progress-row">
         <div
           className="mobile-session-progress-track"
@@ -686,6 +715,15 @@ export function ExercisePlayer({
                 </button>
               </div>
               {workingMusclesPanel}
+              <button
+                type="button"
+                className="workout-guide-launch"
+                onClick={() => setGuideOpen(true)}
+              >
+                <img src="/workout-guides/bench-press.webp" alt="Bench press workout preview" loading="lazy" />
+                <span><strong>Chest workout visual guides</strong><small>View 3 professional exercise reference images</small></span>
+                <span aria-hidden="true">↗</span>
+              </button>
             </div>
           )}
         </div>
