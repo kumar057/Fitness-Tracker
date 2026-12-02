@@ -54,7 +54,7 @@ export const EXERCISE_MEDIA: Record<string, ExerciseMediaEntry> = {
     cueSummary: "Depress shoulders first, pull elbows down toward ribs, avoid swinging.",
   },
   "bench-press": {
-    modelUrl: null,
+    modelUrl: "procedural:bench-press",
     imageUrl: null,
     groundContact: false,
     cueSummary: "Set shoulder blades flat, lower under control, and press evenly.",
